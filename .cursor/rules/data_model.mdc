@@ -1,0 +1,139 @@
+---
+alwaysApply: true
+description: “Data model documentation & maintenance standards for AgentRunner backend”
+globs: ["data_model/**/*.md","data_model/schemas/**/*.sql","src/models/**/*.ts"]
+version: 1.0.0
+priority: 1
+tags: [data-model, documentation, schema, postgres, nodejs]
+---
+
+<rule>
+  <meta>
+    <title>Data Model Documentation & Maintenance Rule</title>
+    <description>This rule ensures that all database schema definitions, model files and documentation adhere to a consistent standard and are maintained under the correct directories.</description>
+    <created-at utc-timestamp="1700755200">2025-11-23T00:00:00Z</created-at>
+    <last-updated-at utc-timestamp="1700755200">2025-11-23T00:00:00Z</last-updated-at>
+    <applies-to>
+      <file-matcher glob="data_model/schemas/*.sql">SQL schema files for tables</file-matcher>
+      <file-matcher glob="data_model/data_model.md">Markdown data model documentation</file-matcher>
+      <file-matcher glob="src/models/**/*.ts">ORM model files in backend</file-matcher>
+    </applies-to>
+  </meta>
+
+  <requirements>
+    <requirement priority="critical">
+      <description>Every new or changed table definition must include a corresponding SQL migration file under `data_model/schemas/`.</description>
+      <examples>
+        <example title="Correct – migration present">
+          <correct-example title="New table Users created">
+            conditions="Adding table Users to backend"
+            expected-result="users.sql created under data_model/schemas/ with CREATE TABLE Users (…) and version header"
+            correctness-criteria="Migration file exists and references version build"
+          </correct-example>
+        <incorrect-example title="Missing migration">
+          conditions="Adding table Users to backend without schema file"
+          expected-result="Schema migration missing"
+          incorrectness-criteria="No file under data_model/schemas/ for new table"
+        </incorrect-example>
+      </examples>
+    </requirement>
+
+    <requirement priority="critical">
+      <description>The `data_model/data_model.md` file must document each table: name, fields, types, constraints, foreign keys, example row.</description>
+      <examples>
+        <example title="Correct – documented table">
+          conditions="AgentExecution table added"
+          expected-result="Entry in data_model.md describing AgentExecution with fields etc."
+          correctness-criteria="Documentation row present for AgentExecution"
+        </correct-example>
+        <incorrect-example title="Undocumented table">
+          conditions="AgentExecution table exists but not documented"
+          expected-result="Missing section in data_model.md"
+          incorrectness-criteria="Documentation does not mention AgentExecution"
+        </incorrect-example>
+      </examples>
+    </requirement>
+
+    <requirement priority="high">
+      <description>ORM model files (`src/models/*.ts`) must align with the SQL schema: same table name, columns, types and constraints.</description>
+      <examples>
+        <example title="Correct alignment">
+          conditions="Agent model defined in TypeScript"
+          expected-result="Agent.model.ts defines fields agent_id, agent_name, mode etc matching SQL"
+          correctness-criteria="Fields match exactly"
+        </correct-example>
+        <incorrect-example title="Misaligned model">
+          conditions="Agent.model.ts missing mode field"
+          expected-result="Model and schema mismatch"
+          incorrectness-criteria="Model definition does not reflect schema"
+        </incorrect-example>
+      </examples>
+    </requirement>
+
+    <requirement priority="high">
+      <description>All schema changes (add/remove columns, constraints) must increment a version comment in the migration file and update `data_model.md` with change log entry.</description>
+      <examples>
+        <example title="Proper versioned migration">
+          conditions="Adding column token_cost to AgentExecution"
+          expected-result="Migration v1_1_add_token_cost.sql and data_model.md entry with date, change summary"
+          correctness-criteria="Version number and doc entry present"
+        </correct-example>
+        <incorrect-example title="Unversioned change">
+          conditions="Column added without version migration"
+          expected-result="Missing versioning"
+          incorrectness-criteria="Migration file lacked version header or version increment"
+        </incorrect-example>
+      </examples>
+    </requirement>
+
+    <requirement priority="medium">
+      <description>Data retention and archival rules must be documented in data_model.md (e.g., WebhookLog retention 90 days).</description>
+      <examples>
+        <example title="Retention policy documented">
+          conditions="WebhookLog table created"
+          expected-result="Entry in data_model.md with retention policy"
+          correctness-criteria="Retention period clearly stated"
+        </correct-example>
+        <incorrect-example title="Missing retention policy">
+          conditions="WebhookLog table exists"
+          expected-result="No retention documentation"
+          incorrectness-criteria="data_model.md missing retention section"
+        </incorrect-example>
+      </examples>
+    </requirement>
+
+    <requirement priority="medium">
+      <description>Use singular table names unless multi-instance semantics require plural; maintain naming consistency across models, migrations and documentation.</description>
+      <examples>
+        <example title="Correct naming">
+          conditions="Table AgentExecution created"
+          expected-result="Table name is singular form AgentExecution, model file agentExecution.model.ts"
+          correctness-criteria="Consistent singular naming"
+        </correct-example>
+        <incorrect-example title="Inconsistent naming">
+          conditions="Table `agents_executions` created"
+          expected-result="Naming inconsistent"
+          incorrectness-criteria="Table name uses plural or inconsistent pattern"
+        </incorrect-example>
+      </examples>
+    </requirement>
+
+    <non-negotiable priority="critical">
+      <description>The schema files in `data_model/schemas/*.sql` must not be modified directly in production; all changes must go via a migration pipeline and version control.</description>
+      <examples>
+        <example title="Correct process">
+          conditions="Schema change required"
+          expected-result="Developer creates new migration file, submits to Git"
+          correctness-criteria="No direct edits of published SQL"
+        </correct-example>
+        <incorrect-example title="Direct prod edit">
+          conditions="Developer edits existing SQL file in schemas directory after release"
+          expected-result="Process violation"
+          incorrectness-criteria="Direct modification of existing migration"
+        </incorrect-example>
+      </examples>
+    </non-negotiable>
+  </requirements>
+
+  <context description="This rule ensures your data‐model remains consistent, versioned, documented and aligned across SQL schema files, ORM models and developer documentation." />
+</rule>

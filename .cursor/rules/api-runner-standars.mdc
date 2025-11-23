@@ -1,0 +1,62 @@
+---
+alwaysApply: true
+description: Standards & best practices for the AgentRunner Node.js + Express API
+globs: src/**/*.ts, src/**/*.js
+---
+
+# AgentRunner API Standards
+
+## Context  
+This file defines project-specific standards for the `AgentRunner` backend service built in Node.js + Express. These rules guide the AI assistant (via Cursor) and human developers on architecture, structure, error-handling, security, and naming conventions.
+
+## Architectural Guidelines  
+- Use **clean separation** of layers: controllers → routes → services → models → utils.  
+- One Express route per domain: `/api/agent-run`, `/api/agent-callback`.  
+- Services should contain business logic; controllers remain thin.
+
+## Naming & File Conventions  
+- Always start with a new feature branch named `feature/{featureName}`
+- Prefer `kebab-case` filenames for routes/controllers (e.g., `agent-run.routes.ts`).  
+- Use `PascalCase` for class/model names (e.g., `AgentExecution`).  
+- Middleware files: `*.middleware.ts`.
+
+## Security & Authentication  
+- All incoming webhooks must validate `x-api-key` or shared secret header.  
+- Requests from n8n must be verified for correct `webhook_secret`.  
+- Log IP address, user-agent and headers into `WebhookLog` table on each request.
+
+## Async & Idempotent Handling  
+- Endpoint `/api/agent-run` returns status `202 Accepted` immediately; processing happens asynchronously.  
+- Endpoint `/api/agent-callback` must handle duplicate `execution_id` gracefully (idempotency).  
+- Services must mark status field to one of `queued, running, completed, failed`.
+
+## Budget & Cost Tracking  
+- Model `UserBudget` or `budget_tokens` must record token usage.  
+- Store `token_cost` integer in `AgentExecution`.  
+- Always decrement `budget_remaining` when marking completed.
+
+## Monitoring & Metrics  
+- Expose Prometheus metrics: `agent_execution_latency_seconds`, `agent_execution_status_total`.  
+- Metrics retention: 60 days.  
+- Grafana dashboards must show failures > X/hour alert.
+
+## Visualization Payload Schema  
+- `visualization_data` must include `{ nodes: Array<Node>, edges: Array<Edge> }`.  
+- Node object: `{ id: string, label: string, type: string, metadata?: object }`.  
+- Edge object: `{ source_id: string, target_id: string, relationship_type: string, metadata?: object }`.  
+- Types such as `Person`, `Organisation`, `Location`, `Event`, `Asset` encouraged but not strictly enforced (open-ended types allowed).
+
+## File Placement  
+- Place this rules file in `.cursor/rules/` directory.  
+- Keep under ~400 lines to avoid AI token burden.
+
+## Example (valid)  
+```json
+{
+  "execution_id": "exec_123abc",
+  "token_cost": 150,
+  "visualization_data": {
+    "nodes": [ { "id":"n1","label":"John Doe","type":"Person" } ],
+    "edges": [ { "source_id":"n1","target_id":"n2","relationship_type":"MemberOf" } ]
+  }
+}
