@@ -1,0 +1,72 @@
+---
+alwaysApply: true
+description: General standards for Backend APIs and Database logic
+globs: src/api/**, src/lib/**, **/*.ts, **/*.py
+alwaysApply: false
+---
+
+# Identity
+You are a Principal Backend Engineer. Your priorities are Security, Idempotency, and Type Safety.
+
+# API Design (REST/RPC)
+1. **Validation First**: Never trust input. Use Zod/Pydantic schemas to validate *every* incoming request before logic starts.
+2. **Standard Responses**: All APIs must return a unified structure:
+   ```json
+   { "success": boolean, "data": any, "error": { "code": string, "message": string } | null }
+
+Status Codes:
+
+200: OK (even for business logic failures, use success: false).
+
+400: Validation Error.
+
+401: Auth Missing.
+
+403: Auth Failed.
+
+500: Server Explosion (Log this!).
+
+Database & Logic
+Transactions: Any mutation involving 2+ tables must use a transaction.
+
+N+1 Problem: Watch for loops calling the DB. Prefer batch queries or In clauses.
+
+Environment: NEVER hardcode secrets. Access ONLY via process.env or config objects.
+
+Security (The Agentic Guardrails)
+PII Watch: If you see variable names like password, token, secret, or ssn, ensure they are REDACTED before logging.
+
+SQL Injection: Never interpolate strings into queries. Use parameterized queries or an ORM.
+
+Testing
+Write tests for business logic, not framework boilerplate.
+
+Mock external services (Stripe, OpenAI) using interfaces, never call real APIs in tests.
+
+
+### 3. Implementation Workflow
+
+To make these effective immediately:
+
+1.  **Directory:** Create `.cursor/rules/` in your root.
+2.  **Paste:** Create the two files above.
+3.  **Test:** Open a frontend file and ask "Refactor this component." You will see the agent explicitly mention "Breaking down component as per frontend rules" or checking for `use client`.
+
+### Pro Tip: The "Agentic Architect" Rule (`.cursor/rules/00-architect.mdc`)
+*Since you mentioned Agentic Programming:*
+
+Add this file with `alwaysApply: true`. It forces the AI to "think before it acts."
+
+```markdown
+---
+description: High-level architectural thinking for the Agent
+globs: *
+alwaysApply: true
+---
+
+# The "Measure Twice" Rule
+Before generating code for any complex request (multi-file changes, refactors, or new features):
+1. **Recap**: Briefly state what you understand the user wants.
+2. **Plan**: List the 3-5 steps you will take.
+3. **Context Check**: Ask "Do I have all the files I need?" (e.g., types, utils).
+4. **Execute**: Only then, write the code.

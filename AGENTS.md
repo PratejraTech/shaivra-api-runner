@@ -1,6 +1,31 @@
 
 # `AGENTS.md`
-```markdown
+
+# Development Guidelines for AgentRunner
+
+## Build/Test Commands
+- **Build**: `npm run build` (TypeScript compilation)
+- **Test all**: `npm test` (Jest)
+- **Test single file**: `npm test -- tests/path/to/file.test.ts`
+- **Test watch**: `npm run test:watch`
+- **Dev server**: `npm run dev` (ts-node-dev with auto-restart)
+- **Lint**: `npx eslint src/**/*.ts` (ESLint with TypeScript rules)
+
+## Code Style Guidelines
+- **Language**: TypeScript with strict mode enabled (`"strict": true` in tsconfig.json)
+- **Imports**: Use relative imports (`../utils/logger.util`), group by external/internal
+- **Naming**: kebab-case files (`agent-run.controller.ts`), PascalCase classes (`AgentExecution`), camelCase functions/variables
+- **Error Handling**: Use `AppError` class, try/catch blocks, `next(error)` in Express controllers
+- **Architecture**: Controllers → Services → Models → Utils (clean separation)
+- **Async**: Use async/await everywhere, no Promises directly
+- **Comments**: JSDoc for public functions, no inline comments unless complex logic
+- **Formatting**: 2-space indentation, single quotes for strings, trailing commas
+
+## Cursor Rules
+Follow `.cursor/rules/api-runner-standards.mdc` and `.cursor/rules/data_model.mdc` for project-specific standards.
+
+---
+
 # Agent Definitions & Catalog for AgentRunner System
 
 This document serves as the authoritative registry of agents available in the AgentRunner system. Each agent is represented by a unique `agent_id`, is triggered via a dedicated webhook path, and integrates with a workflow in n8n.
